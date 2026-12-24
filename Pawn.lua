@@ -763,6 +763,10 @@ function PawnInitializeOptions()
 		-- Show addon incompatibility errors by default. There's no setting for this; it's just there as an escape hatch.
 		PawnCommon.ShowCompatErrors = true
 	end
+	if PawnCommon.LastVersion < 2.1413 then
+		-- Best items used to be saved with the player's level in their links, and those links won't match anymore.
+		PawnInvalidateBestItems()
+	end
 	if (PawnCore.IsDraenorOrLater and PawnCommon.LastVersion < PawnMrRobotLastUpdatedVersion) or
 		((PawnCore.IsClassic or PawnCore.IsForever or PawnCore.IsBurningCrusade or PawnCore.IsWrath or PawnCore.IsCataclysm or PawnCore.IsMists) and PawnCommon.LastVersion < PawnClassicLastUpdatedVersion) then
 		-- If the Ask Mr. Robot scales have been updated since the last time they used Pawn, re-scan gear.
@@ -3076,6 +3080,8 @@ function PawnUnenchantItemLink(ItemLink, EvenIfNotEnchanted)
 		(GemID4 ~= "0" and GemID4 ~= "" and GemID4 ~= nil)
 	then
 		-- This item is enchanted or gemmed, so return a new link.
+		-- The link also contains the player's current level, so remove that too, or saved best items stop matching after every level-up.
+		if EvenIfNotEnchanted and EverythingElse then EverythingElse = gsub(EverythingElse, "^(%-?%d*:%-?%d*:)%d*", "%1") end
 		if EverythingElse then
 			return "item:" .. ItemID .. "::::::" .. EverythingElse
 		else
